@@ -19,13 +19,20 @@ Conferência manual, com os preços da AWS Price List de dezembro de 2026 e sem 
 Média medida na Parte 4, nas 9 perguntas que chamaram o modelo: 266 tokens (232 de entrada e 35 de saída, deduzidos do
 custo). As 1.800 perguntas são o mínimo que a calculadora aceita: 1 por minuto, 1 hora por dia.
 
+### Gasto do desafio
+
+Pelo uso medido na conta (5 consultas no Athena, 17 execuções da Lambda e 199 chamadas ao Nova Lite, contando os testes das
+instruções), o desafio gastou menos de 0,01 dólar. O limite é de 5 dólares por mês. O console mostrava 0,40 dólar antes de
+qualquer recurso ser criado. O valor oficial aparece no Billing com até 24 horas de atraso.
+
 ### Onde ficam os logs
 
 | Componente | Local |
 | --- | --- |
 | Lambda (ingestão e teste de acesso negado) | CloudWatch Logs, grupo `/aws/lambda/desafio1-fde`, retenção de 7 dias |
 | Athena | Histórico de consultas do workgroup `desafio1-fde` |
-| Assistente e Bedrock | `evidencias/parte4.md`, com tokens, custo e latência por pergunta |
+| Assistente | Roda no computador e não envia log à AWS: as medições de cada pergunta ficam em `evidencias/parte4.md` |
+| Bedrock | Métricas no CloudWatch, em `AWS/Bedrock`. O log de cada chamada (model invocation logging) não foi ativado |
 
 ### Recursos removidos
 

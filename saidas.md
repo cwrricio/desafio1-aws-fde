@@ -63,7 +63,7 @@ Bucket: `desafio1-fde-2ab229ade2d68dd5bfe78436d9`. Prefixos: `raw/`, `trusted/` 
 | Permissão | Recurso | Por que é necessária | O que quebra sem ela |
 |---|---|---|---|
 | `s3:GetObject` | `raw/*` | Ler `metadados.csv` e os documentos. | Nenhum arquivo é processado. |
-| `s3:ListBucket` | o bucket, só com os prefixos `raw/` e `trusted/chunks/` | Saber se `metadados.csv` já chegou, reprocessar todos os documentos quando ele chega e achar chunks obsoletos. | A carga passa a depender da ordem de chegada. |
+| `s3:ListBucket` | o bucket, só com os prefixos `raw/` e `trusted/chunks/` | Saber se `metadados.csv` já chegou, reprocessar todos os documentos quando ele chega e achar chunks obsoletos. | Nenhum arquivo é processado: a função lista `raw/` antes de tudo. |
 | `s3:PutObject` | `trusted/documentos/*` e `trusted/chunks/*` | Gravar as duas tabelas em Parquet. | A zona trusted fica vazia. |
 | `s3:DeleteObject` | `trusted/chunks/*` | Remover o chunk antigo quando um documento muda de `status` ou sai do `metadados.csv`. | O documento apareceria nas duas partições. |
 | `logs:CreateLogStream`, `logs:PutLogEvents` | um único grupo de logs | Registrar cada arquivo recebido. | Não há evidência de execução. |
@@ -130,6 +130,14 @@ Bucket: `desafio1-fde-2ab229ade2d68dd5bfe78436d9`. Prefixos: `raw/`, `trusted/` 
 {"evento": "arquivo_recebido", "chave": "raw/corpus/POL-002_ferias.md", "tamanho_bytes": 820, "data_hora": "2026-12-30T22:10:19.055Z", "etag": "909aa0c3d676341ea0919cd417ba9a50"}
 {"evento": "arquivo_concluido", "chave": "raw/corpus/POL-002_ferias.md", "resultado": "publicado"}
 ```
+
+### Primeira tentativa, sem evento
+
+A primeira carga, às 21:53 UTC, terminou com `Sem registro no log após 180 s` para os 13 arquivos. Eles estavam em raw e a
+configuração do evento estava correta, mas as métricas da Lambda no CloudWatch não tinham nenhuma execução, erro ou
+bloqueio por limite. O bucket e o evento tinham sido criados menos de 2 minutos antes, então a causa provável é que o
+evento ainda não estava valendo. O mesmo comando, repetido às 22:09 UTC sem nenhuma mudança, processou os 13 arquivos. É o
+resultado registrado acima.
 
 ### Resultado do reprocessamento
 
@@ -265,7 +273,7 @@ Dados varridos: 12443 bytes.
 ### `sql/05_medicao_com_particao.sql`
 
 ```sql
--- Mesma consulta da 04, com o filtro de partição que o assistente usa.
+-- Mesma consulta da 04, com o filtro de partição: só documentos vigentes, como na 02.
 SELECT doc_id, secao, texto
 FROM chunks
 WHERE status = 'vigente';
@@ -304,6 +312,9 @@ Registro no log: `0 linhas em metadados.csv para este arquivo`.
 
 Tratamento: a função não grava nada em trusted, e o arquivo de teste é removido de raw.
 
+As oito verificações abaixo continuam aprovadas durante a falha porque olham a zona trusted, e a rejeição impediu que o
+documento chegasse lá. Quem mostra a diferença é a reconciliação.
+
 #### Verificações
 
 | tabela | verificação | resultado | detalhe |
@@ -334,7 +345,7 @@ Tratamento: a função não grava nada em trusted, e o arquivo de teste é remov
 | POL-010 | 3 | 3 | sem diferença |
 | POL-011 | 4 | 4 | sem diferença |
 | POL-999_teste_sem_metadados.md | 1 | 0 | rejeitado na ingestão: sem linha em metadados.csv |
-| TOTAL: 13 em raw, 12 em trusted | 47 | 46 |  |
+| TOTAL: 13 em raw, 12 em trusted | 47 | 46 | a diferença vem de POL-999_teste_sem_metadados.md |
 
 ### Estado final
 
@@ -367,7 +378,20 @@ Tratamento: a função não grava nada em trusted, e o arquivo de teste é remov
 | POL-009 | 4 | 4 | sem diferença |
 | POL-010 | 3 | 3 | sem diferença |
 | POL-011 | 4 | 4 | sem diferença |
-| TOTAL: 12 em raw, 12 em trusted | 46 | 46 |  |
+| TOTAL: 12 em raw, 12 em trusted | 46 | 46 | sem diferença |
+
+### Cada verificação reprovando, em S3 simulado
+
+Para mostrar que as quatro verificações também reprovam, `src/falhas_simuladas.py` envia um arquivo com defeito de cada vez à
+mesma função da Lambda. Este teste roda no computador, com o S3 simulado pela biblioteca `moto`, e não na conta da AWS. Em
+todos os casos, a função registra o motivo no log e mantém a última versão boa em trusted.
+
+| verificação | defeito enviado | evento no log | motivo no log | trusted mudou |
+| --- | --- | --- | --- | --- |
+| contagem | documento sem nenhuma seção | documento_rejeitado | contagem: esperados 0, recebidos 0 | não |
+| nulos | seção sem texto | documento_rejeitado | nulos: valores vazios em ['texto'] | não |
+| duplicidade | metadados.csv com uma linha repetida | metadados_rejeitado | duplicidade: 1 repetidos por ['doc_id'] | não |
+| schema | metadados.csv só com 2 colunas | metadados_rejeitado | colunas inesperadas: ['doc_id', 'titulo'] | não |
 
 ## Parte 4: assistente no Bedrock
 
@@ -387,6 +411,42 @@ Corpus lido de `s3://desafio1-fde-2ab229ade2d68dd5bfe78436d9/raw/`. Modelo: `ama
 | P08 | POL-009 | encontrado | encontrado | nenhum | 300 | 0.0000263 | 2 | 575 | sim |
 | P09 | POL-010 | encontrado | encontrado | nenhum | 257 | 0.0000212 | 2 | 518 | sim |
 | P10 | nenhuma | nao_encontrado | nao_encontrado | nenhum | 0 | 0.0000000 | 2 | 2 | não |
+
+### Resumo
+
+| | extrativa | gerada |
+| --- | --- | --- |
+| latência média, P01 a P09 | 2 ms | 621 ms |
+| custo médio do modelo, P01 a P09 | zero | 0,0000222 dólar |
+| afirmações sem apoio no trecho | nenhuma, porque é uma cópia | nenhuma |
+| informação útil omitida | nenhuma | o portal, na P01 e na P04 |
+
+Em 5 das 9 respostas (P02, P03, P05, P06 e P09), o texto gerado é idêntico ao extrativo. Neste corpus, de seções curtas e
+bem escritas, a versão gerada custa mais e demora mais sem ganhar em qualidade. O que ela traz é flexibilidade: responde
+"Não é permitido" à P08 e, no teste abaixo, reconhece quando o trecho recuperado não responde à pergunta.
+
+### Versões das instruções
+
+As instruções foram ajustadas com 9 perguntas do gabarito e outras fora dele, com o corpus local, igual ao do bucket.
+
+| versão | resultado | decisão |
+| --- | --- | --- |
+| 1: no máximo duas frases | Fiel, mas omitia o não reembolso (P04), como pedir a aprovação (P08) e repetia a pergunta (P09). | substituída |
+| 2: acrescentar "o que acontece se não cumprir" | Inventou regras. | rejeitada |
+| 3: resposta direta e, depois, as demais frases do trecho | Fiel e mais completa. Na P04, ganhou o aviso de não reembolso e perdeu o portal, que a versão 1 citava. | adotada |
+
+Saída da versão rejeitada para "O plano de saúde inclui dependentes?":
+
+```text
+Trecho: O plano de saúde está disponível a partir do primeiro dia de trabalho. A inclusão de dependentes tem coparticipação de 30 por cento sobre o valor da mensalidade do dependente.
+Resposta: O plano de saúde inclui dependentes, com uma coparticipação de 30 por cento sobre o valor da mensalidade do dependente. Para mais informações, entre em contato com o departamento de recursos humanos. Não cumprir o prazo para a inclusão de dependentes pode resultar em perda de cobertura.
+```
+
+As duas últimas frases não têm apoio no trecho. A versão adotada respondeu: "O plano de saúde inclui dependentes. A inclusão
+de dependentes tem coparticipação de 30 por cento sobre o valor da mensalidade do dependente."
+
+Para "Qual é o valor da mensalidade do plano de saúde?", que recupera esse mesmo trecho, a versão adotada devolveu
+`SEM_RESPOSTA`, que o assistente converte em `nao_encontrado`.
 
 ### Fidelidade ao documento
 
@@ -646,13 +706,20 @@ Conferência manual, com os preços da AWS Price List de dezembro de 2026 e sem 
 Média medida na Parte 4, nas 9 perguntas que chamaram o modelo: 266 tokens (232 de entrada e 35 de saída, deduzidos do
 custo). As 1.800 perguntas são o mínimo que a calculadora aceita: 1 por minuto, 1 hora por dia.
 
+### Gasto do desafio
+
+Pelo uso medido na conta (5 consultas no Athena, 17 execuções da Lambda e 199 chamadas ao Nova Lite, contando os testes das
+instruções), o desafio gastou menos de 0,01 dólar. O limite é de 5 dólares por mês. O console mostrava 0,40 dólar antes de
+qualquer recurso ser criado. O valor oficial aparece no Billing com até 24 horas de atraso.
+
 ### Onde ficam os logs
 
 | Componente | Local |
 | --- | --- |
 | Lambda (ingestão e teste de acesso negado) | CloudWatch Logs, grupo `/aws/lambda/desafio1-fde`, retenção de 7 dias |
 | Athena | Histórico de consultas do workgroup `desafio1-fde` |
-| Assistente e Bedrock | `evidencias/parte4.md`, com tokens, custo e latência por pergunta |
+| Assistente | Roda no computador e não envia log à AWS: as medições de cada pergunta ficam em `evidencias/parte4.md` |
+| Bedrock | Métricas no CloudWatch, em `AWS/Bedrock`. O log de cada chamada (model invocation logging) não foi ativado |
 
 ### Recursos removidos
 

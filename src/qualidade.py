@@ -106,12 +106,13 @@ def reconciliacao(s3, bucket: str) -> list[dict]:
                 "explicação": explicacao,
             }
         )
+    fora = [linha["documento"] for linha in resultado if linha["explicação"] != "sem diferença"]
     resultado.append(
         {
             "documento": f"TOTAL: {len(raw)} em raw, {len(catalogados)} em trusted",
             "seções em raw": sum(raw.values()),
             "linhas em trusted": sum(trusted.values()),
-            "explicação": "",
+            "explicação": f"a diferença vem de {', '.join(fora)}" if fora else "sem diferença",
         }
     )
     return resultado

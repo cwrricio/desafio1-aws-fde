@@ -17,6 +17,42 @@ Corpus lido de `s3://desafio1-fde-2ab229ade2d68dd5bfe78436d9/raw/`. Modelo: `ama
 | P09 | POL-010 | encontrado | encontrado | nenhum | 257 | 0.0000212 | 2 | 518 | sim |
 | P10 | nenhuma | nao_encontrado | nao_encontrado | nenhum | 0 | 0.0000000 | 2 | 2 | não |
 
+### Resumo
+
+| | extrativa | gerada |
+| --- | --- | --- |
+| latência média, P01 a P09 | 2 ms | 621 ms |
+| custo médio do modelo, P01 a P09 | zero | 0,0000222 dólar |
+| afirmações sem apoio no trecho | nenhuma, porque é uma cópia | nenhuma |
+| informação útil omitida | nenhuma | o portal, na P01 e na P04 |
+
+Em 5 das 9 respostas (P02, P03, P05, P06 e P09), o texto gerado é idêntico ao extrativo. Neste corpus, de seções curtas e
+bem escritas, a versão gerada custa mais e demora mais sem ganhar em qualidade. O que ela traz é flexibilidade: responde
+"Não é permitido" à P08 e, no teste abaixo, reconhece quando o trecho recuperado não responde à pergunta.
+
+### Versões das instruções
+
+As instruções foram ajustadas com 9 perguntas do gabarito e outras fora dele, com o corpus local, igual ao do bucket.
+
+| versão | resultado | decisão |
+| --- | --- | --- |
+| 1: no máximo duas frases | Fiel, mas omitia o não reembolso (P04), como pedir a aprovação (P08) e repetia a pergunta (P09). | substituída |
+| 2: acrescentar "o que acontece se não cumprir" | Inventou regras. | rejeitada |
+| 3: resposta direta e, depois, as demais frases do trecho | Fiel e mais completa. Na P04, ganhou o aviso de não reembolso e perdeu o portal, que a versão 1 citava. | adotada |
+
+Saída da versão rejeitada para "O plano de saúde inclui dependentes?":
+
+```text
+Trecho: O plano de saúde está disponível a partir do primeiro dia de trabalho. A inclusão de dependentes tem coparticipação de 30 por cento sobre o valor da mensalidade do dependente.
+Resposta: O plano de saúde inclui dependentes, com uma coparticipação de 30 por cento sobre o valor da mensalidade do dependente. Para mais informações, entre em contato com o departamento de recursos humanos. Não cumprir o prazo para a inclusão de dependentes pode resultar em perda de cobertura.
+```
+
+As duas últimas frases não têm apoio no trecho. A versão adotada respondeu: "O plano de saúde inclui dependentes. A inclusão
+de dependentes tem coparticipação de 30 por cento sobre o valor da mensalidade do dependente."
+
+Para "Qual é o valor da mensalidade do plano de saúde?", que recupera esse mesmo trecho, a versão adotada devolveu
+`SEM_RESPOSTA`, que o assistente converte em `nao_encontrado`.
+
 ### Fidelidade ao documento
 
 Comparação de cada resposta gerada com o trecho da fonte, que é o texto da resposta extrativa.

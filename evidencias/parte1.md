@@ -51,6 +51,14 @@
 {"evento": "arquivo_concluido", "chave": "raw/corpus/POL-002_ferias.md", "resultado": "publicado"}
 ```
 
+### Primeira tentativa, sem evento
+
+A primeira carga, às 21:53 UTC, terminou com `Sem registro no log após 180 s` para os 13 arquivos. Eles estavam em raw e a
+configuração do evento estava correta, mas as métricas da Lambda no CloudWatch não tinham nenhuma execução, erro ou
+bloqueio por limite. O bucket e o evento tinham sido criados menos de 2 minutos antes, então a causa provável é que o
+evento ainda não estava valendo. O mesmo comando, repetido às 22:09 UTC sem nenhuma mudança, processou os 13 arquivos. É o
+resultado registrado acima.
+
 ### Resultado do reprocessamento
 
 | | antes do reenvio | depois do reenvio |

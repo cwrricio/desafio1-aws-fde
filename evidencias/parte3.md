@@ -9,6 +9,9 @@ Registro no log: `0 linhas em metadados.csv para este arquivo`.
 
 Tratamento: a função não grava nada em trusted, e o arquivo de teste é removido de raw.
 
+As oito verificações abaixo continuam aprovadas durante a falha porque olham a zona trusted, e a rejeição impediu que o
+documento chegasse lá. Quem mostra a diferença é a reconciliação.
+
 #### Verificações
 
 | tabela | verificação | resultado | detalhe |
@@ -39,7 +42,7 @@ Tratamento: a função não grava nada em trusted, e o arquivo de teste é remov
 | POL-010 | 3 | 3 | sem diferença |
 | POL-011 | 4 | 4 | sem diferença |
 | POL-999_teste_sem_metadados.md | 1 | 0 | rejeitado na ingestão: sem linha em metadados.csv |
-| TOTAL: 13 em raw, 12 em trusted | 47 | 46 |  |
+| TOTAL: 13 em raw, 12 em trusted | 47 | 46 | a diferença vem de POL-999_teste_sem_metadados.md |
 
 ### Estado final
 
@@ -72,4 +75,17 @@ Tratamento: a função não grava nada em trusted, e o arquivo de teste é remov
 | POL-009 | 4 | 4 | sem diferença |
 | POL-010 | 3 | 3 | sem diferença |
 | POL-011 | 4 | 4 | sem diferença |
-| TOTAL: 12 em raw, 12 em trusted | 46 | 46 |  |
+| TOTAL: 12 em raw, 12 em trusted | 46 | 46 | sem diferença |
+
+### Cada verificação reprovando, em S3 simulado
+
+Para mostrar que as quatro verificações também reprovam, `src/falhas_simuladas.py` envia um arquivo com defeito de cada vez à
+mesma função da Lambda. Este teste roda no computador, com o S3 simulado pela biblioteca `moto`, e não na conta da AWS. Em
+todos os casos, a função registra o motivo no log e mantém a última versão boa em trusted.
+
+| verificação | defeito enviado | evento no log | motivo no log | trusted mudou |
+| --- | --- | --- | --- | --- |
+| contagem | documento sem nenhuma seção | documento_rejeitado | contagem: esperados 0, recebidos 0 | não |
+| nulos | seção sem texto | documento_rejeitado | nulos: valores vazios em ['texto'] | não |
+| duplicidade | metadados.csv com uma linha repetida | metadados_rejeitado | duplicidade: 1 repetidos por ['doc_id'] | não |
+| schema | metadados.csv só com 2 colunas | metadados_rejeitado | colunas inesperadas: ['doc_id', 'titulo'] | não |

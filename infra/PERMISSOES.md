@@ -6,7 +6,7 @@ total, e isso é conferido por `terraform test`.
 | Permissão | Recurso | Por que é necessária | O que quebra sem ela |
 |---|---|---|---|
 | `s3:GetObject` | `raw/*` | Ler `metadados.csv` e os documentos. | Nenhum arquivo é processado. |
-| `s3:ListBucket` | o bucket, só com os prefixos `raw/` e `trusted/chunks/` | Saber se `metadados.csv` já chegou, reprocessar todos os documentos quando ele chega e achar chunks obsoletos. | A carga passa a depender da ordem de chegada. |
+| `s3:ListBucket` | o bucket, só com os prefixos `raw/` e `trusted/chunks/` | Saber se `metadados.csv` já chegou, reprocessar todos os documentos quando ele chega e achar chunks obsoletos. | Nenhum arquivo é processado: a função lista `raw/` antes de tudo. |
 | `s3:PutObject` | `trusted/documentos/*` e `trusted/chunks/*` | Gravar as duas tabelas em Parquet. | A zona trusted fica vazia. |
 | `s3:DeleteObject` | `trusted/chunks/*` | Remover o chunk antigo quando um documento muda de `status` ou sai do `metadados.csv`. | O documento apareceria nas duas partições. |
 | `logs:CreateLogStream`, `logs:PutLogEvents` | um único grupo de logs | Registrar cada arquivo recebido. | Não há evidência de execução. |

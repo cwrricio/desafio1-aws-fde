@@ -16,8 +16,9 @@ Isso combina com a hipótese, mas não a prova, porque não repeti o teste de fo
 
 Se eu fizesse de novo, o script enviaria primeiro um arquivo de teste e só começaria a carga depois de ver esse arquivo no
 log, reenviando-o de tempos em tempos. Em um ambiente real, eu iria além: compararia periodicamente a zona raw com a
-trusted e reprocessaria o que estivesse faltando. A reconciliação da Parte 3 já faz a comparação, mas hoje ela depende de
-alguém rodar o script. O que me salvou foi outra decisão, a de tornar a carga idempotente. Como cada documento grava
+trusted e reprocessaria o que estivesse faltando. A reconciliação da Parte 3 já compara as duas zonas, mas
+depende de alguém rodar o script e só funciona quando a trusted já existe. Naquela primeira carga, com a trusted vazia, ela
+pararia com erro. O que me salvou foi outra decisão, a de tornar a carga idempotente. Como cada documento grava
 sempre o mesmo Parquet, na mesma chave, repetir a carga inteira não trouxe risco de duplicar nada.
 
 Também mudaria, em segundo lugar, o lugar onde o assistente roda. Ele é um script no meu computador e usa as minhas
@@ -42,14 +43,17 @@ nada: ela devolve a seção como está.
 Esse resultado já é o de uma segunda tentativa. Na primeira versão das instruções, que pedia no máximo duas frases, as
 omissões eram maiores. A P04 não avisava que notas fora do prazo não são reembolsadas, a P08 não dizia como pedir a
 aprovação e a P09 repetia a pergunta antes de responder. A nova versão pede a resposta direta e, em seguida, as demais
-frases do trecho. Ela corrigiu esses três casos, com cerca de 33% mais tokens, mas não resolveu a P01.
+frases do trecho. Ela corrigiu esses três pontos, com um custo 44% maior por pergunta, mas não resolveu a P01 e criou um
+problema novo: na P04, a primeira versão citava o portal Financeiro, e a nova deixou de citar. Melhorar a instrução em um
+ponto piorou outro, e isso só aparece quando se comparam as duas saídas.
 
 O teste que mais me ensinou foi o de uma versão que ficou de fora. Quando a instrução pedia "o que acontece se não
 cumprir", o modelo passou a inventar consequências e a mandar procurar o departamento de recursos humanos, que não aparece
 nas políticas. Aprendi que pedir uma resposta mais completa pode empurrar o modelo para fora do documento. Também vi o
 limite da minha checagem automática, que só procura números sem apoio no trecho: ela não perceberia essas invenções nem a
-omissão da P01. Isso só apareceu na leitura de cada resposta ao lado da fonte. Para perguntas curtas e um corpus bem
-escrito como este, a extrativa é mais segura e quase sem custo. A gerada ganha na forma direta de responder, como na
+omissão da P01. Isso só apareceu na leitura de cada resposta ao lado da fonte. Em 5 das 9 respostas, o texto gerado
+acabou idêntico ao extrativo. Para perguntas curtas e um corpus bem escrito como este, a extrativa é mais segura, responde
+em 2 milissegundos, contra 621 da gerada, e não tem custo de modelo. A gerada ganha na forma direta de responder, como na
 P08, em que a pergunta é de sim ou não e a resposta já começa por "Não é permitido".
 
 ## 3. Qual permissão você removeu ou reduziu durante o desafio? O que mudou?
