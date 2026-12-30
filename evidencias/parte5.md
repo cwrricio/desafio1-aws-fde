@@ -29,7 +29,8 @@ custo). As 1.800 perguntas são o mínimo que a calculadora aceita: 1 por minuto
 
 ### Recursos removidos
 
-Removidos com `terraform destroy` em PREENCHER. Os arquivos do bucket foram apagados junto com ele.
+Removidos com `terraform destroy` em 30/12/2026: 16 recursos. Os arquivos do bucket foram apagados junto com ele.
+Conferido depois pela AWS CLI: não restou bucket, função, grupo de logs, banco do Glue, workgroup nem papel do projeto.
 
 ```text
 aws_athena_workgroup.dados
