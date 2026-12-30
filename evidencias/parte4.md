@@ -17,6 +17,23 @@ Corpus lido de `s3://desafio1-fde-2ab229ade2d68dd5bfe78436d9/raw/`. Modelo: `ama
 | P09 | POL-010 | encontrado | encontrado | nenhum | 257 | 0.0000212 | 2 | 518 | sim |
 | P10 | nenhuma | nao_encontrado | nao_encontrado | nenhum | 0 | 0.0000000 | 2 | 2 | não |
 
+### Fidelidade ao documento
+
+Comparação de cada resposta gerada com o trecho da fonte, que é o texto da resposta extrativa.
+
+| pergunta | tudo o que ela afirma está no trecho | o que ela deixou de fora |
+| --- | --- | --- |
+| P01 | sim | onde pedir: o portal de Pessoas e Cultura |
+| P02 | sim | nada |
+| P03 | sim | nada |
+| P04 | sim | onde enviar: o portal Financeiro |
+| P05 | sim | nada |
+| P06 | sim | nada |
+| P07 | sim | monitor, cadeira e crachá, que a pergunta não cita |
+| P08 | sim | dados pessoais e código-fonte, que a pergunta não cita |
+| P09 | sim | nada |
+| P10 | não se aplica: mensagem padrão, sem chamar o modelo | não se aplica |
+
 ### P01
 
 Extrativa:
