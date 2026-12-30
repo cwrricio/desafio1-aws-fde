@@ -26,7 +26,7 @@ dele, inclusive a do VS Code, e abra de novo.
 
 ## 2. Entrar no console
 
-1. Abra o portal de acesso da turma.
+1. Abra o portal de acesso da turma. O link está no guia de primeiro acesso do programa.
 2. Entre com o seu e-mail institucional do programa, a senha e o MFA do celular.
    Não use o e-mail que aparece ao lado do nome da conta.
 3. Na aba **Contas**, clique no nome da sua conta e depois em **AlunoAdmin**. O console abre.

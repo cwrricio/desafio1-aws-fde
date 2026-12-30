@@ -11,7 +11,7 @@ Um pipeline serverless na AWS, criado por Terraform, que reage à chegada de arq
 Parquet, e permite consulta por SQL. O assistente passa a ler o corpus do bucket e a gerar a resposta com o
 Amazon Bedrock, sempre com a fonte citada. Tudo custa centavos e é removido no final.
 
-**Prazo:** 31/12/2026. **Teto de gasto:** 5 dólares (o menor entre o enunciado e o guia de acesso).
+**Teto de gasto:** 5 dólares (o menor entre o enunciado e o guia de acesso).
 
 ## Histórias
 
