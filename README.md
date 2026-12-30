@@ -1,17 +1,71 @@
-# bootcamp_fde
+# Desafio 1: do dado ao assistente na nuvem
 
-Assistente de políticas internas com RAG extrativo (TF-IDF), feito para o Desafio Bootcamp SEP26.
-O enunciado está em `docs/Desafio_Bootcamp_SEP26.md` e o plano por fase em `docs/phases/`.
+Pipeline serverless na AWS e assistente de políticas internas da Horizonte Tech (empresa fictícia), com resposta gerada
+pelo Amazon Bedrock e fonte sempre citada. Continua o [Desafio Bootcamp](docs/Desafio_Bootcamp_SEP26.md).
 
-## Desenvolvimento
+```text
+metadados.csv + 12 .md
+        |
+     S3 raw/  --evento-->  Lambda  -->  S3 trusted/ (Parquet)  -->  Glue Data Catalog  -->  Athena
+        |                     |
+        |                     +-->  CloudWatch Logs
+        +-->  buscar() (TF-IDF, só vigentes)  -->  responder()  -->  Bedrock (Nova Lite)
+```
 
-Requer [uv](https://docs.astral.sh/uv/).
+## Estrutura
+
+| Pasta | Conteúdo |
+|---|---|
+| `infra/` | Terraform, [política IAM](infra/politica-lambda.json.tftpl) e [justificativa das permissões](infra/PERMISSOES.md) |
+| `src/` | Função Lambda (`ingestao.py`) e scripts de carga, consultas, qualidade e comparação |
+| `assistente/` | Assistente do Bootcamp, com a geração pelo Bedrock em `bedrock.py` |
+| `sql/` | Consultas do Athena |
+| `docs/` | [PRD](docs/PRD.md) e [passo a passo na AWS](docs/guia-aws.md) |
+
+## Como rodar
+
+Requer [uv](https://docs.astral.sh/uv/), Terraform e AWS CLI. O roteiro completo está em [docs/guia-aws.md](docs/guia-aws.md).
 
 ```bash
-uv sync                    # cria .venv com dependências e ferramentas de dev
-uv run python main.py      # roda as Partes 0 a 4 (insumos em data/; outra pasta: --insumos <pasta>)
-uv run pytest              # testes
-uv run ruff check          # lint
-uv run ruff format         # formatação
-uv run jupyter lab         # notebooks/exploracao.ipynb (ou abra no VS Code com o kernel do .venv)
+uv sync
+uv run pytest                             # não acessa a AWS
+terraform -chdir=infra init
+terraform -chdir=infra test               # não acessa a AWS
+terraform -chdir=infra apply
+uv run python src/carga.py                # Partes 0 e 1
+uv run python src/consultas.py            # Parte 2
+uv run python src/qualidade.py --teste-falha   # Parte 3
+uv run python src/comparar.py             # Parte 4
+terraform -chdir=infra destroy            # Parte 5
 ```
+
+Cada script grava a evidência em `evidencias/`, sem o ID da conta.
+
+## Decisões e trade-offs
+
+| Decisão | Ganho | Perda |
+|---|---|---|
+| Um Parquet por documento, em chave fixa | Reenviar sobrescreve em vez de duplicar, e execuções simultâneas não se atropelam. | Muitos arquivos pequenos: ruim para milhares de documentos, irrelevante para 12. |
+| Tabelas declaradas no Terraform, sem crawler | Custo zero, schema versionado e revisável. | Coluna nova exige mudar o código; o crawler a descobriria. |
+| Partition projection em `status` | Nenhum `MSCK REPAIR` depois da carga. | Um `status` novo precisa ser acrescentado à lista. |
+| Partição por `status` | O assistente só usa `vigente`, então o filtro segue o padrão real de consulta. | Só 3 das 46 linhas são revogadas: a economia hoje é pequena e cresce com o histórico. |
+| Lambda, e não Glue Job | Dispara por evento e custa frações de centavo. | Limite de 15 minutos e de memória: não serve para volumes grandes. |
+| Nova Lite | Barato, roda na própria região e não exige assinatura no Marketplace. | Menos capaz que modelos maiores; a pergunta e o trecho são simples o bastante. |
+| Só o melhor chunk vai para o modelo | A fonte citada é exatamente a que gerou a resposta. | Não responde a perguntas que dependem de duas seções. |
+| Assistente como script local | Nenhuma permissão nem recurso a mais. | Usa as permissões do autor, e não um papel mínimo próprio. |
+| State local do Terraform | Nada para criar antes do primeiro `apply`. | Não serve para trabalho em equipe; perder o arquivo dificulta o `destroy`. |
+
+O threshold de 0,27 vem do Bootcamp e prioriza não inventar. Perguntas muito curtas, como "Quem é o meu buddy?", podem cair
+em `nao_encontrado` ([detalhes](docs/phases/04-resposta-extrativa.md)).
+
+## Onde ficam os logs
+
+| Componente | Local |
+|---|---|
+| Lambda (ingestão e teste de acesso negado) | CloudWatch Logs, grupo `/aws/lambda/desafio1-fde`, retenção de 7 dias |
+| Athena | Histórico de consultas do workgroup `desafio1-fde` |
+| Assistente e Bedrock | `evidencias/parte4.md`, com tokens, custo e latência por pergunta |
+
+## Custo estimado
+
+_A preencher com o valor do AWS Pricing Calculator (passo 10 do guia)._
