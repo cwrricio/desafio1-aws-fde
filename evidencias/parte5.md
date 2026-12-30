@@ -32,5 +32,20 @@ custo). As 1.800 perguntas são o mínimo que a calculadora aceita: 1 por minuto
 Removidos com `terraform destroy` em PREENCHER. Os arquivos do bucket foram apagados junto com ele.
 
 ```text
-PREENCHER
+aws_athena_workgroup.dados
+aws_cloudwatch_log_group.lambda
+aws_glue_catalog_database.dados
+aws_glue_catalog_table.chunks
+aws_glue_catalog_table.documentos
+aws_iam_role.lambda
+aws_iam_role_policy.lambda
+aws_lambda_function.acesso_negado
+aws_lambda_function.ingestao
+aws_lambda_permission.s3
+aws_s3_bucket.dados
+aws_s3_bucket_notification.raw
+aws_s3_bucket_public_access_block.dados
+aws_s3_object.zona["raw"]
+aws_s3_object.zona["refined"]
+aws_s3_object.zona["trusted"]
 ```
