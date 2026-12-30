@@ -7,6 +7,18 @@ import boto3
 from ambiente import RAIZ, REGIAO, gravar_evidencia, saidas_terraform, tabela_markdown
 
 
+def justificativa_particao(sem_filtro: int, com_filtro: int) -> str:
+    return f"""### Efeito e justificativa da partição
+
+Sem o filtro: {sem_filtro} bytes. Com `status = 'vigente'`: {com_filtro} bytes, uma redução de
+{(sem_filtro - com_filtro) / sem_filtro:.1%}.
+
+A partição é `status` porque a regra de vigência faz o uso normal dos dados filtrar por documentos
+vigentes. Só 3 das 46 seções são revogadas, então a redução medida é pequena. Ela cresce a cada
+política substituída, porque a versão antiga vai para a partição que essas consultas não leem.
+O Athena cobra no mínimo 10 MB por consulta, então, neste volume, o custo das duas é igual."""
+
+
 def executar(athena, saidas: dict, sql: str) -> tuple[list[dict], int]:
     """Devolve as linhas do resultado e os bytes varridos."""
     identificador = athena.start_query_execution(
@@ -65,4 +77,10 @@ if __name__ == "__main__":
             partes.append(tabela_markdown(linhas) if linhas else "Nenhuma linha.")
         partes.append(f"Dados varridos: {varridos} bytes.")
     partes.append(f"### Dados varridos por consulta\n\n{tabela_markdown(medidas)}")
+    varridos = {medida["consulta"]: medida["bytes varridos"] for medida in medidas}
+    partes.append(
+        justificativa_particao(
+            varridos["04_medicao_sem_particao.sql"], varridos["05_medicao_com_particao.sql"]
+        )
+    )
     gravar_evidencia("parte2.md", "\n\n".join(partes))

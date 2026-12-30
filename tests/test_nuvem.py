@@ -15,6 +15,7 @@ import ingestao
 import qualidade
 from assistente.bedrock import MODELO_PADRAO, criar_gerador
 from assistente.resposta import MENSAGEM_NAO_ENCONTRADO
+from montar_saidas import montar
 
 BUCKET = "bucket-teste"
 ARQUIVOS = carga.arquivos_locais()
@@ -189,3 +190,17 @@ def test_parquet_de_chunks_nao_repete_a_coluna_de_particao(s3):
     enviar_tudo(s3)
     corpo = s3.get_object(Bucket=BUCKET, Key="trusted/chunks/status=vigente/POL-002.parquet")
     assert pq.read_schema(io.BytesIO(corpo["Body"].read())).names == ["doc_id", "secao", "texto"]
+
+
+def test_saidas_so_e_montado_com_as_seis_partes_preenchidas(tmp_path):
+    for numero in range(5):
+        (tmp_path / f"parte{numero}.md").write_text(f"## Parte {numero}", encoding="utf-8")
+    with pytest.raises(SystemExit, match="parte5.md"):
+        montar(tmp_path)
+    (tmp_path / "parte5.md").write_text("## Parte 5\nPREENCHER", encoding="utf-8")
+    with pytest.raises(SystemExit, match="PREENCHER"):
+        montar(tmp_path)
+    (tmp_path / "parte5.md").write_text("## Parte 5", encoding="utf-8")
+    assert montar(tmp_path).split("\n\n")[1:] == [f"## Parte {n}" for n in range(5)] + [
+        "## Parte 5\n"
+    ]

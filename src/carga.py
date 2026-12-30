@@ -55,6 +55,9 @@ def parte_0(saidas: dict) -> str:
     teste = json.load(retorno["Payload"])
     if teste.get("resultado") != "AccessDenied":
         raise SystemExit(f"O teste de acesso negado não foi negado: {teste}")
+    # Mesmo texto da documentação, sem o título, para a evidência trazer cada justificativa.
+    permissoes = (RAIZ / "infra" / "PERMISSOES.md").read_text(encoding="utf-8")
+    justificativa = permissoes[permissoes.index("| Permissão") : permissoes.index("\n## ")].strip()
     return f"""## Parte 0: setup
 
 Bucket: `{saidas["bucket"]}`. Prefixos: `raw/`, `trusted/` e `refined/`.
@@ -62,6 +65,10 @@ Bucket: `{saidas["bucket"]}`. Prefixos: `raw/`, `trusted/` e `refined/`.
 ### Política do papel `{saidas["papel_lambda"]}`, lida da AWS
 
 {bloco_json(politicas["PolicyDocument"])}
+
+### Justificativa de cada permissão
+
+{justificativa}
 
 ### Teste de acesso negado, com o mesmo papel
 

@@ -5,11 +5,11 @@ errado. Os nomes dos botões podem variar um pouco, porque a AWS muda as telas c
 
 **Tempo:** cerca de 1h30. **Gasto esperado:** centavos. **Sessão:** dura 4 horas; para renovar, veja "Se algo der errado".
 
-Todos os comandos são para o **PowerShell**, na pasta do projeto:
+Todos os comandos são para o **PowerShell**, dentro da pasta do projeto. Em um computador novo, prepare tudo antes com
+[continuar.md](./continuar.md).
 
-```powershell
-cd C:\Users\emanu\Desktop\aws1\desafio1-aws-fde
-```
+**Faça os passos 6 a 12 no mesmo computador.** A lista do que foi criado fica só nele (`infra/terraform.tfstate`); em outro
+computador, o `destroy` não saberia o que apagar.
 
 ## 1. Conferir as ferramentas
 
@@ -167,6 +167,8 @@ pega uma frase que muda o sentido. Anote a pergunta em que a gerada ficou pior: 
    | Bedrock, Nova Lite | 1.000 perguntas; use a média de tokens de `evidencias/parte4.md` |
 
 3. Anote o valor mensal total e o link em **Compartilhar**.
+4. Preencha os campos `PREENCHER` da estimativa em `evidencias/parte5.md`. O arquivo já traz um valor de referência, de cerca
+   de 0,15 dólar por mês. Se o seu der muito diferente, confira as unidades.
 
 O Glue Data Catalog fica de fora porque duas tabelas cabem na faixa gratuita.
 
@@ -178,19 +180,35 @@ Os recursos somem no próximo passo. Confira se existem `parte0.md`, `parte1.md`
 dir evidencias
 ```
 
+Guarde também a lista do que existe, que vai para a Parte 5:
+
+```powershell
+terraform -chdir=infra state list
+```
+
+Copie a saída para o campo de recursos removidos em `evidencias/parte5.md`.
+
 ## 12. Destruir tudo
 
 ```powershell
 terraform -chdir=infra destroy
 ```
 
-Digite `yes`. **Deve aparecer:** `Destroy complete! Resources: 16 destroyed.` Copie essa saída: é a lista de recursos removidos
-que a Parte 5 pede.
+Digite `yes`. **Deve aparecer:** `Destroy complete! Resources: 16 destroyed.` Preencha a data em
+`evidencias/parte5.md`.
 
 **Confira no console**, em `us-east-1`: S3, Lambda e CloudWatch (Grupos de logs) não devem mostrar nada com `desafio1-fde`. Não mexa em
 recursos com `aws-controltower` no nome.
 
 Volte ao Billing no dia seguinte, porque os custos aparecem com até 24 horas de atraso. No portal, clique em **Sair**.
+
+## 13. Montar o saidas.md
+
+```powershell
+uv run python src/montar_saidas.py
+```
+
+Ele junta as seis partes e recusa se faltar alguma ou se sobrar um `PREENCHER`.
 
 ## Se algo der errado
 

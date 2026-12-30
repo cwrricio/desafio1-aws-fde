@@ -37,6 +37,7 @@ uv run python src/consultas.py            # Parte 2
 uv run python src/qualidade.py --teste-falha   # Parte 3
 uv run python src/comparar.py             # Parte 4
 terraform -chdir=infra destroy            # Parte 5
+uv run python src/montar_saidas.py        # junta as evidências em saidas.md
 ```
 
 Cada script grava a evidência em `evidencias/`, sem o ID da conta.
