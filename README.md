@@ -53,6 +53,7 @@ Cada script grava a evidência em `evidencias/`, sem o ID da conta.
 | Lambda, e não Glue Job | Dispara por evento e custa frações de centavo. | Limite de 15 minutos e de memória: não serve para volumes grandes. |
 | Nova Lite | Barato, roda na própria região e não exige assinatura no Marketplace. | Menos capaz que modelos maiores; a pergunta e o trecho são simples o bastante. |
 | Só o melhor chunk vai para o modelo | A fonte citada é exatamente a que gerou a resposta. | Não responde a perguntas que dependem de duas seções. |
+| A resposta gerada começa pelo que foi perguntado e completa com o restante do trecho | Traz consequências e condições que a primeira versão das instruções omitia (P04, P05, P08). | Usa cerca de 33% mais tokens, fica parecida com a extrativa e ainda pode omitir um detalhe, como o portal na P01 e na P04. |
 | Assistente como script local | Nenhuma permissão nem recurso a mais. | Usa as permissões do autor, e não um papel mínimo próprio. |
 | State local do Terraform | Nada para criar antes do primeiro `apply`. | Não serve para trabalho em equipe; perder o arquivo dificulta o `destroy`. |
 
@@ -69,4 +70,5 @@ em `nao_encontrado` ([detalhes](docs/phases/04-resposta-extrativa.md)).
 
 ## Custo estimado
 
-_A preencher com o valor do AWS Pricing Calculator (passo 10 do guia)._
+**0,14 dólar por mês** em `us-east-1`, pelo [AWS Pricing Calculator](https://calculator.aws/#/estimate?id=aa126738be23c2efce3edb69384da4dc218314e5). As premissas
+e a conferência manual, de 0,154, estão em [evidencias/parte5.md](evidencias/parte5.md).

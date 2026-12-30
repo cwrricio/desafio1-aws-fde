@@ -119,6 +119,9 @@ Veja no console o que foi criado (use a barra de pesquisa):
 
 ## 7. Partes 0 e 1: acesso negado e carga
 
+Espere uns 5 minutos depois do `apply`: um gatilho novo do S3 pode demorar a valer, e arquivos enviados antes disso não
+chamam a Lambda.
+
 ```powershell
 uv run python src/carga.py
 ```
@@ -164,7 +167,7 @@ pega uma frase que muda o sentido. Anote a pergunta em que a gerada ficou pior: 
    | Lambda | 200 execuções, 512 MB, 3 segundos, arquitetura Arm |
    | Athena | 500 consultas de 10 MB cada (o mínimo cobrado) |
    | CloudWatch Logs | 0,1 GB |
-   | Bedrock, Nova Lite | 1.000 perguntas; use a média de tokens de `evidencias/parte4.md` |
+   | Bedrock, Nova Lite (In-Region) | 1 pergunta por minuto, 1 hora por dia (1.800 por mês); 232 tokens de entrada e 35 de saída |
 
 3. Anote o valor mensal total e o link em **Compartilhar**.
 4. Preencha os campos `PREENCHER` da estimativa em `evidencias/parte5.md`. O arquivo já traz um valor de referência, de cerca

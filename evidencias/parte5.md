@@ -2,7 +2,8 @@
 
 ### Estimativa mensal
 
-Região `us-east-1`. Valor do AWS Pricing Calculator: PREENCHER dólares por mês. Link: PREENCHER.
+Região `us-east-1`. Valor do AWS Pricing Calculator: 0,14 dólar por mês, 1,68 por ano. Link (vale por 1 ano):
+<https://calculator.aws/#/estimate?id=aa126738be23c2efce3edb69384da4dc218314e5>. Ele arredonda cada serviço para centavos, por isso difere um pouco da conta abaixo.
 
 Conferência manual, com os preços da AWS Price List de dezembro de 2026 e sem descontar a faixa gratuita:
 
@@ -12,10 +13,11 @@ Conferência manual, com os preços da AWS Price List de dezembro de 2026 e sem 
 | Lambda (Arm, 512 MB) | 200 execuções de 3 s | 300 GB-s x 0,0000133334 | 0,004 |
 | Athena | 500 consultas de 10 MB, o mínimo cobrado | 0,005 TB x 5 | 0,025 |
 | CloudWatch Logs | 0,1 GB recebido e guardado | 0,05 + 0,003 | 0,053 |
-| Bedrock, Nova Lite | 1.000 perguntas, 350 tokens de entrada e 60 de saída (suposição) | 0,021 + 0,0144 | 0,035 |
-| **Total** | | | **0,149** |
+| Bedrock, Nova Lite | 1.800 perguntas, 232 tokens de entrada e 35 de saída (média da Parte 4) | 0,0251 + 0,0151 | 0,040 |
+| **Total** | | | **0,154** |
 
-Média de tokens por pergunta medida na Parte 4: PREENCHER.
+Média medida na Parte 4, nas 9 perguntas que chamaram o modelo: 266 tokens (232 de entrada e 35 de saída, deduzidos do
+custo). As 1.800 perguntas são o mínimo que a calculadora aceita: 1 por minuto, 1 hora por dia.
 
 ### Onde ficam os logs
 
