@@ -65,3 +65,8 @@ Regras: rótulos em maiúsculas, exatamente estes cinco campos nesta ordem, `STA
   conhecida.
 - **Threshold é constante no código,** com comentário apontando para esta justificativa. Não é
   recalculado a partir do gabarito em execução: o assistente não pode depender do gabarito para responder.
+- **Valor do threshold:** 0,27. A P10 tem score 0,21 e a resposta correta de menor score é a P07, com 0,33;
+  o ponto médio é 0,27.
+- **Limitação conhecida:** perguntas curtas, com poucas palavras em comum com o texto da seção, ficam abaixo
+  do threshold mesmo tendo resposta. Exemplo: "Quem é o meu buddy?" tem score 0,25 e devolve
+  `nao_encontrado`. É o custo de priorizar "não inventar".

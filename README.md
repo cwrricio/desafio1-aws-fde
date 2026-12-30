@@ -9,7 +9,7 @@ Requer [uv](https://docs.astral.sh/uv/).
 
 ```bash
 uv sync                    # cria .venv com dependências e ferramentas de dev
-uv run python main.py      # roda as Partes 0 a 5 (insumos em data/; outra pasta: --insumos <pasta>)
+uv run python main.py      # roda as Partes 0 a 4 (insumos em data/; outra pasta: --insumos <pasta>)
 uv run pytest              # testes
 uv run ruff check          # lint
 uv run ruff format         # formatação

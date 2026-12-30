@@ -46,4 +46,18 @@ Transformar cada chunk em um vetor TF-IDF com o `TfidfVectorizer` do scikit-lear
 
 ## Resultado da comparação
 
-_A preencher quando o experimento rodar._
+Hit@1 e Hit@3 foram 9/9 nas 8 configurações, então a folga do threshold decidiu.
+
+| Título no texto | Remove acentos | Stopwords | P10 | Menor correta | Folga |
+|---|---|---|---|---|---|
+| não | não | sim | 0,210 | 0,332 | **0,121** |
+| não | sim | sim | 0,214 | 0,332 | 0,118 |
+| sim | não | sim | 0,200 | 0,287 | 0,088 |
+| sim | sim | não | 0,215 | 0,301 | 0,086 |
+| sim | não | não | 0,215 | 0,300 | 0,086 |
+| sim | sim | sim | 0,203 | 0,287 | 0,084 |
+| não | não | não | 0,266 | 0,308 | 0,042 |
+| não | sim | não | 0,266 | 0,308 | 0,042 |
+
+**Escolhida:** só o texto da seção, com acentos e com a lista curta de stopwords. Matriz de 46 × 329.
+A diferença para a segunda colocada (0,003) é ruído; o ganho real vem das stopwords.
