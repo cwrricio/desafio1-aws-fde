@@ -1,0 +1,46 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "LerZonaRaw",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "${bucket_arn}/raw/*"
+    },
+    {
+      "Sid": "ListarRawEChunks",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "${bucket_arn}",
+      "Condition": {
+        "StringEquals": {
+          "s3:prefix": ["raw/", "trusted/chunks/"]
+        }
+      }
+    },
+    {
+      "Sid": "GravarTabelasTrusted",
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": [
+        "${bucket_arn}/trusted/documentos/*",
+        "${bucket_arn}/trusted/chunks/*"
+      ]
+    },
+    {
+      "Sid": "RemoverChunksObsoletos",
+      "Effect": "Allow",
+      "Action": "s3:DeleteObject",
+      "Resource": "${bucket_arn}/trusted/chunks/*"
+    },
+    {
+      "Sid": "EscreverLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "${log_group_arn}:*"
+    }
+  ]
+}
